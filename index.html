@@ -31,13 +31,20 @@
     .logo { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
     .logo span { color: var(--accent); text-shadow: 0 0 12px var(--accent-glow); }
 
-    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     nav button {
       background: transparent; border: 1px solid var(--border); color: var(--muted);
       padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s;
     }
     nav button.active, nav button:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
-    nav button.admin-btn { border-color: rgba(157, 78, 221, 0.5); color: #c77dff; }
+    nav button.admin-btn { border-color: rgba(255, 209, 102, 0.5); color: var(--gold); }
+    nav button.admin-btn.active, nav button.admin-btn:hover { background: var(--gold); border-color: var(--gold); color: #0a0b10; }
+    .user-pill {
+      display: flex; align-items: center; gap: 8px; background: var(--surface);
+      border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    }
+    .user-pill button { padding: 4px 8px; font-size: 0.75rem; border-color: var(--danger); color: var(--danger); }
+    .user-pill button:hover { background: var(--danger); color: #fff; }
 
     /* Container */
     main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
@@ -58,19 +65,23 @@
     }
     .demon-card:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--surface-hover); }
 
-    .thumb-wrap { position: relative; width: 160px; height: 90px; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: #000; }
+    .thumb-wrap {
+      position: relative; width: 200px; height: 112px; flex-shrink: 0;
+      border-radius: 8px; overflow: hidden; background: #181a28;
+      display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.8rem;
+    }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .rank-badge {
-      position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.8);
-      color: #fff; font-weight: 800; font-size: 0.8rem; padding: 3px 8px; border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.15);
+      position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.82);
+      color: #fff; font-weight: 800; font-size: 0.85rem; padding: 3px 9px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
     }
     .rank-1 { color: var(--gold); border-color: var(--gold); }
 
     .demon-info { flex: 1; min-width: 0; }
-    .demon-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .demon-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .demon-meta { font-size: 0.85rem; color: var(--muted); }
-    .demon-points { font-size: 0.9rem; font-weight: 700; color: #c77dff; margin-top: 6px; }
+    .demon-points { font-size: 0.9rem; font-weight: 700; color: #c77dff; margin-top: 8px; }
 
     /* Stats Viewer */
     .leaderboard { display: flex; flex-direction: column; gap: 10px; }
@@ -109,13 +120,31 @@
     }
     .records-list a { color: #c77dff; text-decoration: none; font-weight: 600; }
 
-    /* Admin Panel */
-    .admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
-    .admin-card h3 { margin-bottom: 12px; color: #c77dff; }
+    /* Auth & Admin Forms */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .card h3 { margin-bottom: 12px; color: #c77dff; }
+    .auth-box { max-width: 420px; margin: 30px auto; }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-tabs button {
+      flex: 1; padding: 10px; background: var(--bg); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+    .auth-tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid.single { grid-template-columns: 1fr; }
     .form-grid input, .form-grid select {
       width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 8px; color: var(--text); font-size: 0.9rem;
+      border-radius: 8px; color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    .form-grid input:focus { border-color: var(--accent); }
+    .file-label {
+      display: block; grid-column: 1 / -1; padding: 10px; text-align: center;
+      background: var(--bg); border: 1px dashed var(--accent); border-radius: 8px;
+      color: #c77dff; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .cover-preview {
+      grid-column: 1 / -1; width: 100%; max-height: 160px; object-fit: cover;
+      border-radius: 8px; border: 1px solid var(--border); display: none;
     }
     .btn {
       background: var(--accent); color: #fff; border: none; padding: 10px 16px;
@@ -130,7 +159,7 @@
 
     @media (max-width: 600px) {
       .demon-card { flex-direction: column; align-items: flex-start; }
-      .thumb-wrap { width: 100%; height: 170px; }
+      .thumb-wrap { width: 100%; height: 185px; }
       .form-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -139,11 +168,7 @@
 
 <header>
   <div class="logo">✦ <span>ASTRAL</span> DEMONLIST</div>
-  <nav>
-    <button id="tab-main" class="active" onclick="switchTab('main')">Main List</button>
-    <button id="tab-stats" onclick="switchTab('stats')">Stats Viewer</button>
-    <button id="tab-admin" class="admin-btn" onclick="switchTab('admin')">⚙ Admin (Rr2)</button>
-  </nav>
+  <nav id="navbar"></nav>
 </header>
 
 <main id="app"></main>
@@ -158,7 +183,7 @@
   const ADMIN_NICK = "Rr2";
   const ADMIN_PASS = "astral2026"; // Поменяйте пароль здесь
 
-  // === БАЗА УРОВНЕЙ (После правок в админке нажмите "Export JSON" и замените этот блок) ===
+  // === БАЗА УРОВНЕЙ (После правок в админке нажмите "Copy JSON for Hosting" и замените этот блок) ===
   const DEFAULT_DEMONS = [
     {
       id: 101,
@@ -166,9 +191,10 @@
       creator: "Rr2",
       verifier: "Rr2",
       levelId: "100042",
-      videoId: "dQw4w9WgXcQ",
+      cover: "",
+      videoId: "",
       records: [
-        { player: "Rr2", percent: 100, video: "https://youtu.be/dQw4w9WgXcQ" }
+        { player: "Rr2", percent: 100, video: "#" }
       ]
     },
     {
@@ -177,34 +203,34 @@
       creator: "AstralTeam",
       verifier: "Rr2",
       levelId: "100089",
-      videoId: "dQw4w9WgXcQ",
+      cover: "",
+      videoId: "",
       records: [
-        { player: "Rr2", percent: 100, video: "https://youtu.be/dQw4w9WgXcQ" }
-      ]
-    },
-    {
-      id: 103,
-      name: "Nuke Powder",
-      creator: "CosmicGD",
-      verifier: "Starlight",
-      levelId: "100115",
-      videoId: "dQw4w9WgXcQ",
-      records: [
-        { player: "Starlight", percent: 100, video: "https://youtu.be/dQw4w9WgXcQ" }
+        { player: "Rr2", percent: 100, video: "#" }
       ]
     }
   ];
 
-  // Загрузка из localStorage или стандартного списка
+  // Загрузка данных
   let demons = JSON.parse(localStorage.getItem("astral_demons_v1")) || DEFAULT_DEMONS;
+  let users = JSON.parse(localStorage.getItem("astral_users_v1")) || {};
+  let currentUser = JSON.parse(localStorage.getItem("astral_current_user")) || null;
   let currentTab = "main";
-  let isAdminLogged = sessionStorage.getItem("astral_admin") === "1";
+  let authMode = "login";
+  let uploadedCoverData = ""; // Временное хранилище загруженной с телефона обложки
 
-  function saveLocal() {
-    localStorage.setItem("astral_demons_v1", JSON.stringify(demons));
+  function isAdmin() {
+    return currentUser && currentUser.isAdmin === true;
   }
 
-  // Формула очков (как в Pointercrate / Global DemonList)
+  function saveLocal() {
+    try {
+      localStorage.setItem("astral_demons_v1", JSON.stringify(demons));
+    } catch (e) {
+      alert("Память браузера переполнена картинками! Лучше вставлять обложки по ссылке.");
+    }
+  }
+
   function calcPoints(rank) {
     return +(350 * Math.pow(0.95, rank - 1)).toFixed(2);
   }
@@ -215,10 +241,42 @@
     return match ? match[1] : url.trim();
   }
 
+  function getCoverUrl(d) {
+    if (d.cover && d.cover.trim() !== "") return d.cover;
+    if (d.videoId && d.videoId.trim() !== "") return `https://img.youtube.com/vi/${d.videoId}/mqdefault.jpg`;
+    return "";
+  }
+
+  // --- НАВИГАЦИЯ ---
+  function renderNavbar() {
+    const nav = document.getElementById("navbar");
+    let html = `
+      <button class="${currentTab === 'main' ? 'active' : ''}" onclick="switchTab('main')">Main List</button>
+      <button class="${currentTab === 'stats' ? 'active' : ''}" onclick="switchTab('stats')">Stats Viewer</button>
+    `;
+
+    if (isAdmin()) {
+      html += `<button class="admin-btn ${currentTab === 'admin' ? 'active' : ''}" onclick="switchTab('admin')">⚙ Admin</button>`;
+    }
+
+    if (currentUser) {
+      html += `
+        <div class="user-pill">
+          <span>${isAdmin() ? '👑' : '👤'} ${currentUser.nick}</span>
+          <button onclick="logout()">Logout</button>
+        </div>
+      `;
+    } else {
+      html += `<button class="${currentTab === 'auth' ? 'active' : ''}" onclick="switchTab('auth')">Login / Register</button>`;
+    }
+
+    nav.innerHTML = html;
+  }
+
   function switchTab(tab) {
+    if (tab === "admin" && !isAdmin()) return switchTab("auth");
     currentTab = tab;
-    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-    document.getElementById("tab-" + tab).classList.add("active");
+    renderNavbar();
     render();
   }
 
@@ -226,6 +284,7 @@
     const app = document.getElementById("app");
     if (currentTab === "main") renderMain(app);
     else if (currentTab === "stats") renderStats(app);
+    else if (currentTab === "auth") renderAuth(app);
     else if (currentTab === "admin") renderAdmin(app);
   }
 
@@ -241,10 +300,12 @@
     app.innerHTML = `
       <input class="search-bar" type="text" placeholder="Search demons or creators..." value="${filter}" oninput="renderMain(document.getElementById('app'), this.value)" />
       <div class="demon-list">
-        ${filtered.map(d => `
+        ${filtered.map(d => {
+          const thumb = getCoverUrl(d);
+          return `
           <div class="demon-card" onclick="openModal(${d.rank - 1})">
             <div class="thumb-wrap">
-              <img src="https://img.youtube.com/vi/${d.videoId}/mqdefault.jpg" alt="${d.name}" />
+              ${thumb ? `<img src="${thumb}" alt="${d.name}" />` : `<span>No Cover</span>`}
               <div class="rank-badge ${d.rank === 1 ? 'rank-1' : ''}">#${d.rank}</div>
             </div>
             <div class="demon-info">
@@ -252,13 +313,13 @@
               <div class="demon-meta">by ${d.creator} • Verified by ${d.verifier}</div>
               <div class="demon-points">${calcPoints(d.rank)} pts</div>
             </div>
-          </div>
-        `).join("")}
+          </div>`;
+        }).join("")}
       </div>
     `;
   }
 
-  // --- MODAL ---
+  // --- MODAL (ВИДЕО ВНУТРИ) ---
   function openModal(index) {
     const d = demons[index];
     const rank = index + 1;
@@ -267,9 +328,9 @@
       <button class="close-btn" onclick="closeModal()">&times;</button>
       <h2>#${rank} — ${d.name}</h2>
       <p style="color:var(--muted); margin-top:4px;">by ${d.creator} • Verified by ${d.verifier}</p>
-      <div class="video-box">
-        <iframe src="https://www.youtube.com/embed/${d.videoId}" allowfullscreen></iframe>
-      </div>
+      ${d.videoId
+        ? `<div class="video-box"><iframe src="https://www.youtube.com/embed/${d.videoId}" allowfullscreen></iframe></div>`
+        : `<div style="margin:14px 0; color:var(--muted);">No verification video linked yet.</div>`}
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-label">Level ID</div><div class="stat-val">${d.levelId}</div></div>
         <div class="stat-box"><div class="stat-label">List Points (100%)</div><div class="stat-val">${pts}</div></div>
@@ -318,48 +379,127 @@
     `;
   }
 
-  // --- ADMIN PANEL ---
-  function renderAdmin(app) {
-    if (!isAdminLogged) {
-      app.innerHTML = `
-        <div class="admin-card" style="max-width:400px; margin:40px auto;">
-          <h3>⚙ Admin Login</h3>
-          <div class="form-grid" style="grid-template-columns:1fr;">
-            <input id="adm-user" placeholder="Nickname (Rr2)" value="${ADMIN_NICK}" />
-            <input id="adm-pass" type="password" placeholder="Password" />
-          </div>
-          <button class="btn" onclick="loginAdmin()">Login</button>
+  // --- LOGIN / REGISTER ---
+  function renderAuth(app) {
+    app.innerHTML = `
+      <div class="card auth-box">
+        <div class="auth-tabs">
+          <button class="${authMode === 'login' ? 'active' : ''}" onclick="authMode='login'; render();">Login</button>
+          <button class="${authMode === 'register' ? 'active' : ''}" onclick="authMode='register'; render();">Register</button>
         </div>
-      `;
+        <h3>${authMode === 'login' ? 'Sign in to Astral DemonList' : 'Create Player Account'}</h3>
+        <div class="form-grid single">
+          <input id="auth-nick" placeholder="Nickname" autocomplete="username" />
+          <input id="auth-pass" type="password" placeholder="Password" autocomplete="current-password" />
+        </div>
+        <button class="btn" onclick="${authMode === 'login' ? 'handleLogin()' : 'handleRegister()'}">
+          ${authMode === 'login' ? 'Login' : 'Create Account'}
+        </button>
+      </div>
+    `;
+  }
+
+  function handleLogin() {
+    const nick = document.getElementById("auth-nick").value.trim();
+    const pass = document.getElementById("auth-pass").value;
+    if (!nick || !pass) return alert("Enter nickname and password!");
+
+    if (nick === ADMIN_NICK && pass === ADMIN_PASS) {
+      currentUser = { nick: ADMIN_NICK, isAdmin: true };
+      localStorage.setItem("astral_current_user", JSON.stringify(currentUser));
+      switchTab("main");
       return;
     }
 
+    if (users[nick] && users[nick] === pass) {
+      currentUser = { nick, isAdmin: false };
+      localStorage.setItem("astral_current_user", JSON.stringify(currentUser));
+      switchTab("main");
+    } else {
+      alert("Wrong nickname or password!");
+    }
+  }
+
+  function handleRegister() {
+    const nick = document.getElementById("auth-nick").value.trim();
+    const pass = document.getElementById("auth-pass").value;
+    if (nick.length < 2 || pass.length < 4) return alert("Nickname min 2 chars, password min 4 chars.");
+    if (nick.toLowerCase() === ADMIN_NICK.toLowerCase()) return alert("This nickname is reserved!");
+    if (users[nick]) return alert("This nickname is already taken!");
+
+    users[nick] = pass;
+    localStorage.setItem("astral_users_v1", JSON.stringify(users));
+    currentUser = { nick, isAdmin: false };
+    localStorage.setItem("astral_current_user", JSON.stringify(currentUser));
+    alert("Account created!");
+    switchTab("main");
+  }
+
+  function logout() {
+    currentUser = null;
+    localStorage.removeItem("astral_current_user");
+    switchTab("main");
+  }
+
+  // --- СЖАТИЕ ЗАГРУЖЕННОЙ ОБЛОЖКИ ---
+  function handleCoverUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxW = 640;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        uploadedCoverData = canvas.toDataURL("image/jpeg", 0.78);
+        const preview = document.getElementById("cover-preview");
+        preview.src = uploadedCoverData;
+        preview.style.display = "block";
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // --- ADMIN PANEL ---
+  function renderAdmin(app) {
+    if (!isAdmin()) return switchTab("main");
+    uploadedCoverData = "";
+
     app.innerHTML = `
-      <div class="admin-card">
-        <h3>✦ Welcome, ${ADMIN_NICK} (Admin Panel)</h3>
+      <div class="card">
+        <h3>👑 Admin Panel (${ADMIN_NICK})</h3>
         <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">
-          Changes save instantly in your browser. To publish updates for all players on static hosting, click <b>Copy JSON</b> and replace <code>DEFAULT_DEMONS</code> in <code>index.html</code>.
+          Changes save locally first. To publish updates for all players on GitHub Pages, click <b>Copy JSON</b> and replace <code>DEFAULT_DEMONS</code> in <code>index.html</code>.
         </p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn" style="width:auto; margin:0;" onclick="exportData()">📋 Copy JSON for Hosting</button>
-          <button class="btn btn-danger" onclick="logoutAdmin()">Logout</button>
-        </div>
+        <button class="btn" style="width:auto; margin:0;" onclick="exportData()">📋 Copy JSON for Hosting</button>
       </div>
 
-      <div class="admin-card">
+      <div class="card">
         <h3>➕ Add New Demon</h3>
         <div class="form-grid">
           <input id="d-name" placeholder="Level Name" />
           <input id="d-creator" placeholder="Creator" />
           <input id="d-verifier" placeholder="Verifier" value="${ADMIN_NICK}" />
           <input id="d-id" placeholder="Level ID" />
-          <input id="d-video" placeholder="YouTube URL or Video ID" />
+          <input id="d-video" placeholder="YouTube URL (Video inside)" />
           <input id="d-pos" type="number" placeholder="Rank Position (1 = Top 1)" value="1" />
+          <input id="d-cover" style="grid-column: 1 / -1;" placeholder="Cover Image URL (optional)" />
+          <label class="file-label">
+            🖼 Or Upload Cover from Phone Gallery
+            <input type="file" accept="image/*" style="display:none;" onchange="handleCoverUpload(this)" />
+          </label>
+          <img id="cover-preview" class="cover-preview" alt="Cover preview" />
         </div>
         <button class="btn" onclick="addDemon()">Add Demon to List</button>
       </div>
 
-      <div class="admin-card">
+      <div class="card">
         <h3>🏅 Add Player Record</h3>
         <div class="form-grid">
           <select id="r-demon">
@@ -372,7 +512,7 @@
         <button class="btn" onclick="addRecord()">Add Record</button>
       </div>
 
-      <div class="admin-card">
+      <div class="card">
         <h3>📋 Manage Demons</h3>
         ${demons.map((d, i) => `
           <div class="admin-row">
@@ -388,36 +528,21 @@
     `;
   }
 
-  function loginAdmin() {
-    const u = document.getElementById("adm-user").value.trim();
-    const p = document.getElementById("adm-pass").value;
-    if (u === ADMIN_NICK && p === ADMIN_PASS) {
-      isAdminLogged = true;
-      sessionStorage.setItem("astral_admin", "1");
-      render();
-    } else {
-      alert("Wrong nickname or password!");
-    }
-  }
-
-  function logoutAdmin() {
-    isAdminLogged = false;
-    sessionStorage.removeItem("astral_admin");
-    render();
-  }
-
   function addDemon() {
     const name = document.getElementById("d-name").value.trim();
     const creator = document.getElementById("d-creator").value.trim();
     const verifier = document.getElementById("d-verifier").value.trim();
     const levelId = document.getElementById("d-id").value.trim();
     const videoId = extractYouTubeId(document.getElementById("d-video").value);
+    const coverUrl = document.getElementById("d-cover").value.trim();
+    const cover = uploadedCoverData || coverUrl;
     const pos = Math.max(1, parseInt(document.getElementById("d-pos").value) || 1) - 1;
 
     if (!name || !creator) return alert("Enter at least Level Name and Creator!");
     demons.splice(pos, 0, {
-      id: Date.now(), name, creator, verifier: verifier || creator, levelId: levelId || "N/A", videoId,
-      records: [{ player: verifier || creator, percent: 100, video: `https://youtu.be/${videoId}` }]
+      id: Date.now(), name, creator, verifier: verifier || creator, levelId: levelId || "N/A",
+      cover, videoId,
+      records: [{ player: verifier || creator, percent: 100, video: videoId ? `https://youtu.be/${videoId}` : "#" }]
     });
     saveLocal();
     render();
@@ -452,9 +577,10 @@
 
   function exportData() {
     navigator.clipboard.writeText(JSON.stringify(demons, null, 2));
-    alert("JSON скопирован! Вставьте его вместо DEFAULT_DEMONS в index.html на хостинге, чтобы изменения увидели все.");
+    alert("JSON скопирован! Вставьте его вместо DEFAULT_DEMONS в index.html на GitHub.");
   }
 
+  renderNavbar();
   render();
 </script>
 </body>
