@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astral GDPS — Global DemonList</title>
+  <style>
+    :root {
+      --bg: #0a0b10;
+      --surface: #12141f;
+      --surface-hover: #191c2b;
+      --border: #25293d;
+      --accent: #9d4edd;
+      --accent-glow: rgba(157, 78, 221, 0.35);
+      --text: #f1f3f9;
+      --muted: #8e96b0;
+      --gold: #ffd166;
+      --danger: #ef476f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(10, 11, 16, 0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .logo { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+    .logo span { color: var(--accent); text-shadow: 0 0 12px var(--accent-glow); }
+
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav button {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s;
+    }
+    nav button.active, nav button:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    nav button.admin-btn { border-color: rgba(157, 78, 221, 0.5); color: #c77dff; }
+
+    /* Container */
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+
+    .search-bar {
+      width: 100%; padding: 12px 16px; margin-bottom: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      color: var(--text); font-size: 0.95rem; outline: none;
+    }
+    .search-bar:focus { border-color: var(--accent); }
+
+    /* Demon Cards */
+    .demon-list { display: flex; flex-direction: column; gap: 14px; }
+    .demon-card {
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; cursor: pointer; transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    }
+    .demon-card:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--surface-hover); }
+
+    .thumb-wrap { position: relative; width: 160px; height: 90px; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: #000; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .rank-badge {
+      position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.8);
+      color: #fff; font-weight: 800; font-size: 0.8rem; padding: 3px 8px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .rank-1 { color: var(--gold); border-color: var(--gold); }
+
+    .demon-info { flex: 1; min-width: 0; }
+    .demon-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .demon-meta { font-size: 0.85rem; color: var(--muted); }
+    .demon-points { font-size: 0.9rem; font-weight: 700; color: #c77dff; margin-top: 6px; }
+
+    /* Stats Viewer */
+    .leaderboard { display: flex; flex-direction: column; gap: 10px; }
+    .player-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px;
+    }
+    .player-rank { font-weight: 800; color: var(--accent); width: 40px; }
+    .player-name { flex: 1; font-weight: 700; }
+    .player-score { font-weight: 800; color: var(--gold); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; position: relative;
+    }
+    .close-btn {
+      position: absolute; top: 14px; right: 16px; background: none; border: none;
+      color: var(--muted); font-size: 1.5rem; cursor: pointer;
+    }
+    .video-box { width: 100%; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; margin: 14px 0; background: #000; }
+    .video-box iframe { width: 100%; height: 100%; border: none; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+    .records-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .records-list li {
+      display: flex; justify-content: space-between; background: var(--bg);
+      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.9rem;
+    }
+    .records-list a { color: #c77dff; text-decoration: none; font-weight: 600; }
+
+    /* Admin Panel */
+    .admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .admin-card h3 { margin-bottom: 12px; color: #c77dff; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid input, .form-grid select {
+      width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 0.9rem;
+    }
+    .btn {
+      background: var(--accent); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px; width: 100%;
+    }
+    .btn-danger { background: var(--danger); width: auto; padding: 6px 10px; margin: 0; font-size: 0.8rem; }
+    .btn-small { background: var(--border); width: auto; padding: 6px 10px; margin: 0; font-size: 0.8rem; }
+    .admin-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .demon-card { flex-direction: column; align-items: flex-start; }
+      .thumb-wrap { width: 100%; height: 170px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✦ <span>ASTRAL</span> DEMONLIST</div>
+  <nav>
+    <button id="tab-main" class="active" onclick="switchTab('main')">Main List</button>
+    <button id="tab-stats" onclick="switchTab('stats')">Stats Viewer</button>
+    <button id="tab-admin" class="admin-btn" onclick="switchTab('admin')">⚙ Admin (Rr2)</button>
+  </nav>
+</header>
+
+<main id="app"></main>
+
+<!-- Demon Details Modal -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+  // === НАСТРОЙКИ АДМИНКИ ===
+  const ADMIN_NICK = "Rr2";
+  const ADMIN_PASS = "astral2026"; // Поменяйте пароль здесь
+
+  // === БАЗА УРОВНЕЙ (После правок в админке нажмите "Export JSON" и замените этот блок) ===
+  const DEFAULT_DEMONS = [
+    {
+      id: 101,
+      name: "Astral Nova",
+      creator: "Rr2",
+      verifier: "Rr2",
+      levelId: "100042",
+      videoId: "dQw4w9WgXcQ",
+      records: [
+        { player: "Rr2", percent: 100, video: "https://youtu.be/dQw4w9WgXcQ" }
+      ]
+    },
+    {
+      id: 102,
+      name: "Bloodlust Infinity",
+      creator: "AstralTeam",
+      verifier: "Rr2",
+      levelId: "100089",
+      videoId: "dQw4w9WgXcQ",
+      records: [
+        { player: "Rr2", percent: 100, video: "https://youtu.be/dQw4w9WgXcQ" }
+      ]
+    },
+    {
+      id: 103,
+      name: "Nuke Powder",
+      creator: "CosmicGD",
+      verifier: "Starlight",
+      levelId: "100115",
+      videoId: "dQw4w9WgXcQ",
+      records: [
+        { player: "Starlight", percent: 100, video: "https://youtu.be/dQw4w9WgXcQ" }
+      ]
+    }
+  ];
+
+  // Загрузка из localStorage или стандартного списка
+  let demons = JSON.parse(localStorage.getItem("astral_demons_v1")) || DEFAULT_DEMONS;
+  let currentTab = "main";
+  let isAdminLogged = sessionStorage.getItem("astral_admin") === "1";
+
+  function saveLocal() {
+    localStorage.setItem("astral_demons_v1", JSON.stringify(demons));
+  }
+
+  // Формула очков (как в Pointercrate / Global DemonList)
+  function calcPoints(rank) {
+    return +(350 * Math.pow(0.95, rank - 1)).toFixed(2);
+  }
+
+  function extractYouTubeId(url) {
+    if (!url) return "";
+    const match = url.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+    return match ? match[1] : url.trim();
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    render();
+  }
+
+  function render() {
+    const app = document.getElementById("app");
+    if (currentTab === "main") renderMain(app);
+    else if (currentTab === "stats") renderStats(app);
+    else if (currentTab === "admin") renderAdmin(app);
+  }
+
+  // --- MAIN LIST ---
+  function renderMain(app, filter = "") {
+    const filtered = demons
+      .map((d, i) => ({ ...d, rank: i + 1 }))
+      .filter(d =>
+        d.name.toLowerCase().includes(filter.toLowerCase()) ||
+        d.creator.toLowerCase().includes(filter.toLowerCase())
+      );
+
+    app.innerHTML = `
+      <input class="search-bar" type="text" placeholder="Search demons or creators..." value="${filter}" oninput="renderMain(document.getElementById('app'), this.value)" />
+      <div class="demon-list">
+        ${filtered.map(d => `
+          <div class="demon-card" onclick="openModal(${d.rank - 1})">
+            <div class="thumb-wrap">
+              <img src="https://img.youtube.com/vi/${d.videoId}/mqdefault.jpg" alt="${d.name}" />
+              <div class="rank-badge ${d.rank === 1 ? 'rank-1' : ''}">#${d.rank}</div>
+            </div>
+            <div class="demon-info">
+              <div class="demon-title">${d.name}</div>
+              <div class="demon-meta">by ${d.creator} • Verified by ${d.verifier}</div>
+              <div class="demon-points">${calcPoints(d.rank)} pts</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  // --- MODAL ---
+  function openModal(index) {
+    const d = demons[index];
+    const rank = index + 1;
+    const pts = calcPoints(rank);
+    document.getElementById("modal-content").innerHTML = `
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+      <h2>#${rank} — ${d.name}</h2>
+      <p style="color:var(--muted); margin-top:4px;">by ${d.creator} • Verified by ${d.verifier}</p>
+      <div class="video-box">
+        <iframe src="https://www.youtube.com/embed/${d.videoId}" allowfullscreen></iframe>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Level ID</div><div class="stat-val">${d.levelId}</div></div>
+        <div class="stat-box"><div class="stat-label">List Points (100%)</div><div class="stat-val">${pts}</div></div>
+      </div>
+      <h3>Records (${d.records.length})</h3>
+      <ul class="records-list">
+        ${d.records.length ? d.records.map(r => `
+          <li>
+            <span><strong>${r.player}</strong> — ${r.percent}%</span>
+            <a href="${r.video}" target="_blank">Video ↗</a>
+          </li>
+        `).join("") : `<li style="color:var(--muted)">No records submitted yet.</li>`}
+      </ul>
+    `;
+    document.getElementById("modal").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("modal").classList.remove("open");
+    document.getElementById("modal-content").innerHTML = "";
+  }
+
+  // --- STATS VIEWER ---
+  function renderStats(app) {
+    const scores = {};
+    demons.forEach((d, idx) => {
+      const pts = calcPoints(idx + 1);
+      d.records.forEach(r => {
+        const earned = r.percent === 100 ? pts : +(pts * (r.percent / 100) * 0.5).toFixed(2);
+        scores[r.player] = (scores[r.player] || 0) + earned;
+      });
+    });
+
+    const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+    app.innerHTML = `
+      <h2 style="margin-bottom:16px;">🏆 Global Stats Viewer</h2>
+      <div class="leaderboard">
+        ${sorted.map(([player, score], i) => `
+          <div class="player-row">
+            <div class="player-rank">#${i + 1}</div>
+            <div class="player-name">${player} ${player === ADMIN_NICK ? '👑' : ''}</div>
+            <div class="player-score">${score.toFixed(2)} pts</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  // --- ADMIN PANEL ---
+  function renderAdmin(app) {
+    if (!isAdminLogged) {
+      app.innerHTML = `
+        <div class="admin-card" style="max-width:400px; margin:40px auto;">
+          <h3>⚙ Admin Login</h3>
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <input id="adm-user" placeholder="Nickname (Rr2)" value="${ADMIN_NICK}" />
+            <input id="adm-pass" type="password" placeholder="Password" />
+          </div>
+          <button class="btn" onclick="loginAdmin()">Login</button>
+        </div>
+      `;
+      return;
+    }
+
+    app.innerHTML = `
+      <div class="admin-card">
+        <h3>✦ Welcome, ${ADMIN_NICK} (Admin Panel)</h3>
+        <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">
+          Changes save instantly in your browser. To publish updates for all players on static hosting, click <b>Copy JSON</b> and replace <code>DEFAULT_DEMONS</code> in <code>index.html</code>.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" style="width:auto; margin:0;" onclick="exportData()">📋 Copy JSON for Hosting</button>
+          <button class="btn btn-danger" onclick="logoutAdmin()">Logout</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h3>➕ Add New Demon</h3>
+        <div class="form-grid">
+          <input id="d-name" placeholder="Level Name" />
+          <input id="d-creator" placeholder="Creator" />
+          <input id="d-verifier" placeholder="Verifier" value="${ADMIN_NICK}" />
+          <input id="d-id" placeholder="Level ID" />
+          <input id="d-video" placeholder="YouTube URL or Video ID" />
+          <input id="d-pos" type="number" placeholder="Rank Position (1 = Top 1)" value="1" />
+        </div>
+        <button class="btn" onclick="addDemon()">Add Demon to List</button>
+      </div>
+
+      <div class="admin-card">
+        <h3>🏅 Add Player Record</h3>
+        <div class="form-grid">
+          <select id="r-demon">
+            ${demons.map((d, i) => `<option value="${i}">#${i+1} ${d.name}</option>`).join("")}
+          </select>
+          <input id="r-player" placeholder="Player Nickname" />
+          <input id="r-percent" type="number" placeholder="Percent (e.g. 100)" value="100" />
+          <input id="r-video" placeholder="Proof Video URL" />
+        </div>
+        <button class="btn" onclick="addRecord()">Add Record</button>
+      </div>
+
+      <div class="admin-card">
+        <h3>📋 Manage Demons</h3>
+        ${demons.map((d, i) => `
+          <div class="admin-row">
+            <span><strong>#${i+1}</strong> ${d.name}</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-small" onclick="moveDemon(${i}, -1)">▲</button>
+              <button class="btn btn-small" onclick="moveDemon(${i}, 1)">▼</button>
+              <button class="btn btn-danger" onclick="deleteDemon(${i})">✕</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function loginAdmin() {
+    const u = document.getElementById("adm-user").value.trim();
+    const p = document.getElementById("adm-pass").value;
+    if (u === ADMIN_NICK && p === ADMIN_PASS) {
+      isAdminLogged = true;
+      sessionStorage.setItem("astral_admin", "1");
+      render();
+    } else {
+      alert("Wrong nickname or password!");
+    }
+  }
+
+  function logoutAdmin() {
+    isAdminLogged = false;
+    sessionStorage.removeItem("astral_admin");
+    render();
+  }
+
+  function addDemon() {
+    const name = document.getElementById("d-name").value.trim();
+    const creator = document.getElementById("d-creator").value.trim();
+    const verifier = document.getElementById("d-verifier").value.trim();
+    const levelId = document.getElementById("d-id").value.trim();
+    const videoId = extractYouTubeId(document.getElementById("d-video").value);
+    const pos = Math.max(1, parseInt(document.getElementById("d-pos").value) || 1) - 1;
+
+    if (!name || !creator) return alert("Enter at least Level Name and Creator!");
+    demons.splice(pos, 0, {
+      id: Date.now(), name, creator, verifier: verifier || creator, levelId: levelId || "N/A", videoId,
+      records: [{ player: verifier || creator, percent: 100, video: `https://youtu.be/${videoId}` }]
+    });
+    saveLocal();
+    render();
+  }
+
+  function addRecord() {
+    const idx = parseInt(document.getElementById("r-demon").value);
+    const player = document.getElementById("r-player").value.trim();
+    const percent = Math.min(100, Math.max(1, parseInt(document.getElementById("r-percent").value) || 100));
+    const video = document.getElementById("r-video").value.trim() || "#";
+    if (!player) return alert("Enter Player Nickname!");
+    demons[idx].records.push({ player, percent, video });
+    saveLocal();
+    alert("Record added!");
+    render();
+  }
+
+  function moveDemon(index, dir) {
+    const target = index + dir;
+    if (target < 0 || target >= demons.length) return;
+    [demons[index], demons[target]] = [demons[target], demons[index]];
+    saveLocal();
+    render();
+  }
+
+  function deleteDemon(index) {
+    if (!confirm("Delete this demon?")) return;
+    demons.splice(index, 1);
+    saveLocal();
+    render();
+  }
+
+  function exportData() {
+    navigator.clipboard.writeText(JSON.stringify(demons, null, 2));
+    alert("JSON скопирован! Вставьте его вместо DEFAULT_DEMONS в index.html на хостинге, чтобы изменения увидели все.");
+  }
+
+  render();
+</script>
+</body>
+</html>
